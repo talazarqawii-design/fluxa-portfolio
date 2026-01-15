@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLUXA | Architecture in Flow</title>
+
+  <!-- FAST + LIGHT: use system fonts (no Google Fonts) -->
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    :root{
+      --bg:#f3f1ee;
+      --paper:#ffffff;
+      --ink:#111;
+      --muted:#666;
+      --line:#ddd6cf;
+      --soft:#f7f5f2;
+      --radius:16px;
+    }
+
+    html{scroll-behavior:smooth; scroll-snap-type:y proximity;}
+
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+      line-height:1.75;
+    }
+
+    /* Small sticky index (NO blur) */
+    .nav{
+      position:sticky; top:0; z-index:10;
+      background:var(--bg);
+      border-bottom:1px solid var(--line);
+    }
+    .nav-inner{
+      padding:14px 10vw;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+    .nav a{color:var(--ink); text-decoration:none;}
+    .nav small{color:#777;}
+    .nav-links{display:flex; gap:14px; flex-wrap:wrap;}
+    .nav-links a{color:var(--muted); font-size:.95rem;}
+    .nav-links a:hover{color:var(--ink);}
+
+    /* Lighter sections (NO forced 100vh) */
+    section{
+      padding:10vh 10vw;
+      border-bottom:1px solid var(--line);
+      scroll-snap-align:start;
+    }
+
+    h1{font-size:3.2rem;font-weight:520;margin-bottom:1rem;letter-spacing:-.02em;}
+    h2{font-size:2rem;font-weight:520;margin-bottom:1.4rem;letter-spacing:-.01em;}
+    h3{font-size:1.25rem;font-weight:600;margin:1rem 0 .5rem;}
+    h4{font-size:1.05rem;font-weight:600;}
+
+    p{
+      font-size:1rem;
+      max-width:920px;
+      margin-bottom:1rem;
+      color:rgba(17,17,17,.92);
+    }
+    section p + p{margin-top:.9rem;}
+
+    .hero{background:var(--bg);}
+    .hero span{font-size:1.05rem;color:var(--muted);display:block;}
+
+    /* MANIFESTO — strong, dark, professional */
+    .dark{
+      background:#1c1c1c; /* deep charcoal */
+      color:#f2f2f2;
+      box-shadow:inset 0 30px 60px rgba(0,0,0,0.6);
+    }
+
+    .dark h2{
+      color:#ffffff;
+      letter-spacing:-0.01em;
+    }
+
+    .dark p{
+      color:rgba(240,240,240,0.85);
+    }
+
+    .dark::before{
+      content:"";
+      position:absolute;
+      left:0; right:0; top:0;
+      height:1px;
+      background:linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent);
+    }
+
+    /* Projects grid */
+    .projects{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+      gap:2rem;
+      margin-top:2.2rem;
+      width:100%;
+      max-width:1100px;
+    }
+
+    .project{
+      background:var(--paper);
+      padding:1.2rem 1.2rem 1.4rem;
+      border-radius:18px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.06);
+      transition:transform .3s ease, box-shadow .3s ease;
+    }
+
+    .project:hover{
+      transform:translateY(-4px);
+      box-shadow:0 14px 40px rgba(0,0,0,0.08);
+    }
+
+    /* FAST IMAGES: fixed aspect, lazy load in HTML, no filters/shadows */
+    .project-image{
+      width:100%;
+      height:260px;
+      object-fit:cover;
+      border-radius:14px;
+      margin-bottom:.9rem;
+      background:#e9e4de;
+      display:block;
+      box-shadow:0 10px 28px rgba(0,0,0,0.18);
+    }
+
+    .sub-project-image{
+      width:100%;
+      height:200px;
+      object-fit:cover;
+      border-radius:10px;
+      margin:1rem 0 .5rem;
+      background:#e9e4de;
+      display:block;
+    }
+
+    .related{
+      margin-top:1.2rem;
+      padding-left:1rem;
+      border-left:2px solid var(--line);
+    }
+
+    footer{
+      text-align:center;
+      padding:2rem 10vw;
+      font-size:.95rem;
+      color:#777;
+      background:var(--paper);
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce){
+      html{scroll-behavior:auto;}
+    }
+
+    @media (max-width:768px){
+      section{padding:9vh 8vw;}
+      .nav-inner{padding:12px 8vw;}
+      h1{font-size:2.4rem;}
+      h2{font-size:1.6rem;}
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sticky index -->
+  <div class="nav">
+    <div class="nav-inner">
+      <div>
+        <a href="#intro"><strong>FLUXA</strong></a>
+        <small> · Tala Zarqawi</small>
+      </div>
+      <div class="nav-links">
+        <a href="#identity">Identity</a>
+        <a href="#manifesto">Manifesto</a>
+        <a href="#work">Projects</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="intro">
+    <div style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;">
+      <svg width="66" height="66" viewBox="0 0 100 100" aria-label="Fluxa mark" role="img">
+        <path d="M20 60C35 30 65 30 80 60" stroke="#111" stroke-width="3" fill="none"/>
+        <path d="M20 40C35 70 65 70 80 40" stroke="#111" stroke-width="3" fill="none"/>
+        <circle cx="50" cy="50" r="42" stroke="#111" stroke-width="3" fill="none"/>
+      </svg>
+
+      <div>
+        <h1>FLUXA</h1>
+        <span>Architecture · Flow · Concept · Place</span>
+        <span style="font-size:.95rem;color:#888;">Tala Zarqawi</span>
+      </div>
+    </div>
+
+    <p style="margin-top:1.4rem;">
+      FLUXA is a personal architectural practice founded and directed by Tala Zarqawi. The practice approaches architecture as a spatial discipline shaped by concept, movement, and context rather than fixed formal rules. FLUXA focuses on designing environments that respond to their surroundings, respect local identity, and evolve naturally from function and use. Each project is developed through a clear conceptual framework, allowing architecture to remain fluid, site-specific, and deeply connected to human experience.
+    </p>
+
+    <p>
+      Throughout the semester, video presentations and classroom critiques emphasized the importance of narrative, preservation, architectural promenade, and ethical positioning.
+      These discussions strongly inform the identity of the studio. Architecture is approached as a layered discipline where social memory, urban conditions, and human perception intersect.
+      Each project begins with observation and questioning rather than form-making.
+    </p>
+
+    
+  </section>
+
+  <!-- IDENTITY -->
+  <section id="identity">
+    <h2>How I Define Myself as an Architect</h2>
+
+    <p>
+      I define myself as an architect who designs through intuition, concept, and flow. I genuinely enjoy the act of designing, especially at the early stages where ideas are fluid and open-ended.
+      I often think of a building as a piece of dough—something that can be shaped, stretched, and adjusted until it naturally finds its form. For me, architecture starts as a flexible idea rather than a rigid system.
+    </p>
+
+    <p>
+      I do not believe that structure or technical rules should dictate the design from the beginning. Instead, the concept, function, and spatial idea should lead the process.
+      Structure and regulations are important, but they come later as tools that support the design rather than limit it. This approach allows the architecture to remain expressive, responsive, and true to its initial intention.
+    </p>
+
+    <p>
+      I see myself as an architect who respects the surrounding environment, the identity of the place, and its context.
+      My role is to allow the building to grow naturally from its site, responding to its cultural, environmental, and urban conditions rather than forcing a predefined form.
+    </p>
+  </section>
+
+  <!-- TRANSITION IMAGE (SCROLL SNAP SLIDE) -->
+  <section id="transition-image" style="padding:0;border-bottom:none;min-height:100vh;display:flex;align-items:center;scroll-snap-align:start;">
+    <img
+      src="images/identity-manifesto.png"
+      alt="Conceptual transition image"
+      loading="lazy"
+      decoding="async"
+      width="2400"
+      height="1400"
+      style="width:100%;height:100%;object-fit:cover;display:block;"
+       />
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="dark" id="manifesto">
+    <h2>Architectural Manifesto</h2>
+
+    <p>
+      The position of this manifesto has been shaped directly by the video presentations and collective discussions held throughout the semester. Watching and analyzing different architectural attitudes helped me understand architecture not as a fixed style, but as a conscious stance toward context, ethics, and representation. These reflections helped me understand the diversity of architectural styles and identities, and how different architects position themselves conceptually and ethically. This awareness allowed me to reflect on my own values and begin shaping a personal architectural approach informed by the discussions and examples presented throughout the semester.
+    </p>
+
+    <p>
+      The manifesto of FLUXA Architecture is based on freedom of form guided by clarity of idea. I believe that architecture should not feel constrained or repetitive.
+      Each project deserves its own logic, its own rhythm, and its own spatial flow. The design process should remain open, adaptive, and responsive rather than controlled by rigid frameworks.
+    </p>
+
+    <p>
+      Concept and function are the true drivers of architecture. When these are strong and well-understood, the building naturally finds its structure, materiality, and expression.
+      I reject the idea of copying the same architectural language across different locations. Instead, every project must belong to its place and reflect its unique identity.
+    </p>
+
+    <p>
+      My manifesto values respect—for the environment, the surroundings, and the people who will use the space.
+      Architecture should feel natural within its context, flowing with the site rather than working against it.
+      This results in spaces that are calm, honest, and deeply connected to their location.
+    </p>
+  </section>
+
+  <!-- ARCHITECTURAL STYLE & CONTEXT -->
+  <section id="style">
+    <h2>Architectural Style, Context, and Geography</h2>
+
+    <p>
+      My architectural style is minimal but never generic. I am interested in clarity rather than complexity, and in spatial richness rather than formal excess. Rather than developing a fixed aesthetic language that is repeated from project to project, I allow each design to define its own character based on concept, function, and context. This approach results in architecture that may appear quiet at first glance, but reveals depth through movement, light, and spatial sequence.
+    </p>
+
+    <p>
+      Circulation plays a critical role in my work. Ramps, thresholds, and transitions are not treated as secondary technical elements, but as primary architectural tools that shape experience. I am particularly interested in how movement through space can create narrative, encourage interaction, and influence perception. In this sense, architecture is understood as something that unfolds over time rather than something that is grasped instantly as an object.
+    </p>
+
+    <p>
+      In terms of project types, I am most drawn to cultural, educational, and social architecture, as well as adaptive reuse projects. These programs allow architecture to respond directly to human behavior, collective memory, and everyday use. I am especially interested in working with existing buildings, landscapes, and historical layers, where new interventions must be sensitive, respectful, and precise rather than dominant.
+    </p>
+
+    <p>
+      Geographically, I am particularly interested in contexts with strong identity and layered history, such as the Middle East and the Eastern Mediterranean. These regions demand an architecture that is responsive to climate, material culture, and social patterns. I believe that architecture in these contexts should emerge from its surroundings, engaging with light, shadow, mass, and openness in ways that are both contemporary and deeply rooted in place.
+    </p>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="work">
+    <h2>Selected Projects</h2>
+
+    <div class="projects">
+      <!-- Pet Center -->
+
+      <!-- Pet Center -->
+      <div class="project">
+        <img src="images/pet-center.png" class="project-image" alt="Pet Center / Veterinary Clinic" loading="lazy" decoding="async" width="1200" height="800"  />
+        <h3>Pet Center / Veterinary Clinic</h3>
+        <p>
+          This architectural project is characterized by soft arches and a continuous, flowing form that shapes a calm and approachable identity for the veterinary center.
+          The two-story composition integrates transparent and solid surfaces to balance visual openness with functional privacy.
+          Curved elements guide movement and perception, reducing the rigidity of the massing and reinforcing a humane, non-institutional architectural language suitable for a care-oriented program.
+        </p>
+      </div>
+
+      <!-- Youth & Social Student Center -->
+      <div class="project">
+        <img src="images/youth-social-center.png" class="project-image" alt="Youth & Social Student Center" loading="lazy" decoding="async" width="1200" height="800"  />
+        <h3>Youth & Social Student Center</h3>
+        <p>
+          The Youth Center is designed as a fluid and functional space organized around a central ramp that connects the different masses and levels. This ramp acts as the main circulation spine, promoting movement, interaction, and visual continuity rather than serving as a purely functional element. Clear programmatic organization and flexible spaces support a wide range of activities, while the overall flow creates a cohesive and accessible environment for youth engagement.
+        </p>
+      </div>
+
+      <!-- Craft Center -->
+      <div class="project">
+        <img src="images/craft-center.png" class="project-image" alt="Craft Center" loading="lazy" decoding="async" width="1200" height="800"  />
+        <h3>Craft Center</h3>
+        <p>
+          The craft center is designed in close dialogue with the existing registered building and the protected tree on site, allowing both to remain the primary anchors of the project. Rather than competing with these elements, the new architecture adapts its scale, circulation, and spatial organization to frame and reveal them. Through setbacks, courtyards, and controlled openings, the building grows around what is preserved, establishing an identity rooted in memory, place, and making.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- TECHNICAL DRAWINGS -->
+  <section id="technical">
+    <h2>Technical Drawings</h2>
+
+    <p>
+      This section is reserved for large-scale technical drawings, including plans, sections, elevations, and construction details. Drawings are presented at full width to allow clarity, precision, and close reading.
+    </p>
+
+    <div class="projects" style="grid-template-columns: 1fr; max-width: 100%;">
+      <!-- Drawing 01 -->
+      <div class="project">
+        <img
+          src="images/drawing-01.png"
+          class="project-image"
+          alt="Technical drawing 01"
+          loading="lazy"
+          decoding="async"
+          width="2400"
+          height="1400"
+          style="height: auto; max-height: 80vh;"
+           />
+        <h3>Plan / Section / Elevation</h3>
+      </div>
+
+      <!-- Drawing 02 -->
+      <div class="project">
+        <img
+          src="images/drawing-02.png"
+          class="project-image"
+          alt="Technical drawing 02"
+          loading="lazy"
+          decoding="async"
+          width="2400"
+          height="1400"
+          style="height: auto; max-height: 80vh;"
+           />
+        <h3>Pet Center — Technical Drawings</h3>
+      </div>
+
+      <!-- Drawing 03 -->
+      <div class="project">
+        <img
+          src="images/drawing-03.png"
+          class="project-image"
+          alt="Technical drawing 03"
+          loading="lazy"
+          decoding="async"
+          width="2400"
+          height="1400"
+          style="height: auto; max-height: 80vh;"
+           />
+        <h3>Detail / Construction Study</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>
+      For project inquiries, collaborations, or academic discussions, you can reach me at:
+    </p>
+    <p>
+      <strong><a href="mailto:talazarkavi@gmail.com">talazarkavi@gmail.com</a></strong>
+    </p>
+  </section>
+
+  <footer>
+    © <span id="year"></span> FLUXA — Tala Zarqawi
+  </footer>
+
+  <script>
+    // Minimal JS only
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
